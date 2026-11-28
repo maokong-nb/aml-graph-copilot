@@ -186,6 +186,22 @@
 
       <section class="panel">
         <div class="phead">
+          <h2 class="ptitle">Graph-RAG 合规问答 &amp; 越界拒答护栏 <span class="tag">/api/query</span></h2>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px" id="rag-presets">
+          <button type="button" class="pill" data-q="为什么 N003 被误报？">为什么 N003 被误报？</button>
+          <button type="button" class="pill" data-q="G0 环路与团伙证据">G0 环路与团伙证据</button>
+          <button type="button" class="pill" data-q="查询境外加密货币账户 XYZ999">越界测试: XYZ999</button>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input id="rag-input" type="text" placeholder="输入账户号（如 G0 / N003）或洗钱模式（环路/团伙/漏斗）..." style="flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;font-family:inherit" />
+          <button class="primary" id="rag-ask-btn" type="button">检索与溯源</button>
+        </div>
+        <div id="rag-result" hidden style="margin-top:10px;font-size:12.5px;background:var(--alt);border:1px solid var(--line);border-radius:8px;padding:10px 12px"></div>
+      </section>
+
+      <section class="panel">
+        <div class="phead">
           <h2 class="ptitle">Top 风险账户排序（点击联动图谱）</h2>
         </div>
         <table class="top-table">
@@ -320,9 +336,48 @@
       renderLgStrip(res.trace);
       $("hitl-card").hidden = true;
       const s = res.sar_draft;
-      $("sar-card").innerHTML = `<strong>${s.case_id} · ${s.verdict_label}</strong><div style="margin-top:4px">${s.reason}</div><div style="margin-top:6px;color:var(--mut);font-size:11.5px">${s.compliance_boundary}</div>`;
+      $("sar-card").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong>${s.case_id} · ${s.verdict_label}</strong>
+          <button type="button" id="btn-export-sar" style="font-size:11.5px;padding:3px 9px">导出 SAR 审计 JSON ↗</button>
+        </div>
+        <div style="margin-top:4px">${s.reason}</div>
+        <div style="margin-top:6px;color:var(--mut);font-size:11.5px">${s.compliance_boundary}</div>`;
       $("sar-card").hidden = false;
+      $("btn-export-sar").onclick = () => {
+        const blob = new Blob([JSON.stringify(res, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${s.case_id || "sar-audit"}.json`;
+        a.click();
+      };
     }
+
+    async function askGraphRag(q) {
+      if (!q.trim()) return;
+      $("rag-input").value = q;
+      const res = await (await fetch("/api/query", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: q })
+      })).json();
+      const box = $("rag-result");
+      box.hidden = false;
+      if (!res.grounded) {
+        box.innerHTML = `<span class="tag amber">拒答护栏拦截</span> <span style="margin-left:6px">${res.refusal_reason}</span>`;
+        return;
+      }
+      const accHtml = res.matched_accounts.map(a =>
+        `<div style="margin-top:6px"><button type="button" class="pill" onclick="selectAccount('${a.id}')">${a.id} (${a.score.toFixed(3)})</button> ${a.reason}</div>`
+      ).join("");
+      const regHtml = res.regulations.map(r =>
+        `<div class="clause"><strong>${r.pattern}：</strong>${r.clause}</div>`
+      ).join("");
+      box.innerHTML = `<span class="tag ok">已溯源命中 ${res.matched_accounts.length} 个节点</span>${accHtml}${regHtml}`;
+    }
+
+    $("rag-ask-btn").onclick = () => askGraphRag($("rag-input").value);
+    $("rag-input").addEventListener("keydown", (e) => { if (e.key === "Enter") askGraphRag($("rag-input").value); });
+    $("rag-presets").querySelectorAll("button").forEach(b => { b.onclick = () => askGraphRag(b.dataset.q); });
 
     $("btn-confirm").onclick = () => decide("confirm_sar");
     $("btn-dismiss").onclick = () => decide("dismiss_fp");
