@@ -45,6 +45,10 @@ class DecidePayload(BaseModel):
     note: str = ""
 
 
+class QueryPayload(BaseModel):
+    query: str = Field(..., min_length=1, max_length=240)
+
+
 def _run_scoring(params: AnalyzeParams) -> dict:
     scores = aml_demo.trust_propagation_score(
         GRAPH,
@@ -185,3 +189,82 @@ def evaluate_aml():
     ]
     passed = sum(1 for c in cases if c["passed"])
     return {"total": len(cases), "passed": passed, "pass_rate": round(passed / len(cases), 4), "cases": cases}
+
+
+@app.get("/api/health")
+def health():
+    return {
+        "status": "ok",
+        "service": "aml-graph-copilot",
+        "dataset": "synthetic_seed_42",
+        "accounts": len(ACC_DF),
+        "edges": len(AGG_DF),
+        "langgraph_nodes": AML_GRAPH_NODES,
+    }
+
+
+@app.post("/api/query")
+def query_graph_rag(payload: QueryPayload):
+    """Structured Graph-RAG compliance query with strict citation & out-of-scope refusal."""
+    import re
+
+    q = payload.query.strip()
+    data = _run_scoring(AnalyzeParams())
+    acc_ids = re.findall(r"\b([A-Z]\d{1,3})\b", q.upper())
+    matched_nodes = [n for n in data["nodes"] if n["id"] in acc_ids]
+
+    pattern_map = {
+        "漏斗": "资金漏斗",
+        "归集": "资金漏斗",
+        "扇出": "资金扇出",
+        "分散": "资金扇出",
+        "环": "环形回路",
+        "回流": "环形回路",
+        "中转": "中转节点",
+        "团伙": "紧密团伙",
+        "误报": "N003",
+    }
+    if not matched_nodes:
+        for kw, target in pattern_map.items():
+            if kw in q:
+                if target == "N003":
+                    matched_nodes = [n for n in data["nodes"] if n["id"] == "N003"]
+                else:
+                    matched_nodes = [
+                        n for n in data["nodes"] if any(target in h for h in n["hits"])
+                    ][:5]
+                break
+
+    if not matched_nodes:
+        return {
+            "grounded": False,
+            "refusal_reason": "未在当前模拟图谱（69 节点 / 五类结构）中检索到匹配账户或合规结构，已按拒答护栏拦截，不作无依据推断。",
+            "matched_accounts": [],
+            "regulations": [],
+        }
+
+    from aml_agent import AML_REGULATIONS
+
+    regs = []
+    seen = set()
+    for n in matched_nodes:
+        for h in n["hits"]:
+            for k, v in AML_REGULATIONS.items():
+                if k in h and k not in seen:
+                    seen.add(k)
+                    regs.append({"pattern": k, "clause": v})
+    return {
+        "grounded": True,
+        "query": q,
+        "matched_accounts": [
+            {
+                "id": n["id"],
+                "role": n["role"],
+                "score": n["score"],
+                "hits": n["hits"],
+                "reason": n["reason"],
+            }
+            for n in matched_nodes
+        ],
+        "regulations": regs,
+    }

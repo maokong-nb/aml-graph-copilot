@@ -40,6 +40,20 @@ class AMLGraphCopilotTests(unittest.TestCase):
             ).json()
             self.assertEqual(d2["sar_draft"]["verdict"], "dismiss_fp")
 
+    def test_query_graph_rag_and_health(self):
+        with TestClient(app) as client:
+            h = client.get("/api/health").json()
+            self.assertEqual(h["status"], "ok")
+            self.assertEqual(h["accounts"], 69)
+
+            q1 = client.post("/api/query", json={"query": "为什么 N003 被误报？"}).json()
+            self.assertTrue(q1["grounded"])
+            self.assertEqual(q1["matched_accounts"][0]["id"], "N003")
+
+            q2 = client.post("/api/query", json={"query": "查询不存在的境外加密货币账户 XYZ999"}).json()
+            self.assertFalse(q2["grounded"])
+            self.assertIn("拒答", q2["refusal_reason"])
+
 
 if __name__ == "__main__":
     unittest.main()
