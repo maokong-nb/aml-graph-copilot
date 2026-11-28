@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AML Graph Copilot · 营业部可疑交易图智能与合规复核工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f1ec; --card: #ffffff; --alt: #f8faf9; --fg: #0f172a; --body: #334155; --mut: #64748b; --line: #e2e8f0;
+      --teal: #0f766e; --teal-soft: rgba(15,118,110,.11); --amber: #d97706; --amber-soft: rgba(217,119,6,.13);
+      --bad: #dc2626; --bad-soft: rgba(220,38,38,.10); --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--body); font: 14px/1.55 "Plus Jakarta Sans", "Microsoft YaHei", sans-serif; }
+    .topbar { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30; }
+    .topbar-inner { max-width: 1460px; margin: 0 auto; padding: 11px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .mark { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg,#0f766e,#0d9488); color: #fff; font: 700 13px var(--mono); display: grid; place-items: center; }
+    .brand h1 { margin: 0; font-size: 16px; color: var(--fg); }
+    .brand small { display: block; font-size: 11.5px; color: var(--mut); }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill { font: 600 11.5px var(--mono); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--alt); color: var(--fg); text-decoration: none; cursor: default; }
+    .pill.ok { border-color: rgba(15,118,110,.3); background: var(--teal-soft); color: var(--teal); }
+    .pill.warn { border-color: rgba(217,119,6,.35); background: var(--amber-soft); color: #b45309; }
+    .pill.btn { cursor: pointer; } .pill.btn:hover { border-color: var(--teal); }
+
+    .layout { max-width: 1460px; margin: 16px auto 28px; padding: 0 22px; display: grid; grid-template-columns: minmax(480px, 7.3fr) minmax(360px, 4.7fr); gap: 16px; align-items: start; }
+    @media (max-width: 1060px) { .layout { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15,23,42,.03); }
+    .phead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .ptitle { margin: 0; font-size: 15px; font-weight: 700; color: var(--fg); display: flex; align-items: center; gap: 8px; }
+    .tag { font: 600 10.5px var(--mono); padding: 2px 7px; border-radius: 5px; background: var(--teal-soft); color: var(--teal); }
+    .tag.amber { background: var(--amber-soft); color: #b45309; }
+    .tag.bad { background: var(--bad-soft); color: var(--bad); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    button { font: 600 12px inherit; border-radius: 8px; padding: 6px 11px; cursor: pointer; border: 1px solid var(--line); background: var(--alt); color: var(--fg); transition: all .15s; }
+    button:hover { border-color: var(--teal); }
+    button.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    button.primary { background: var(--teal); color: #fff; border-color: var(--teal); padding: 8px 14px; }
+    button.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    .graph-box { border: 1px solid var(--line); border-radius: 12px; background: #fbfaf7; position: relative; overflow: hidden; }
+    #graph-svg { width: 100%; height: 420px; display: block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 11.5px; color: var(--mut); }
+    .leg { display: inline-flex; align-items: center; gap: 5px; }
+    .leg i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .sliders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+    @media (max-width: 720px) { .sliders { grid-template-columns: 1fr; } }
+    .sl-box { background: var(--alt); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; font-size: 12px; }
+    .sl-box strong { font-family: var(--mono); color: var(--teal); }
+
+    .kpi-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .kpi { background: var(--alt); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; }
+    .kpi small { display: block; font-size: 11px; color: var(--mut); }
+    .kpi strong { font: 700 15px var(--mono); color: var(--fg); }
+
+    .lg-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+    .lg-node { border: 1px solid var(--line); border-radius: 7px; padding: 6px 7px; font-size: 11px; background: var(--alt); text-align: center; }
+    .lg-node.done { border-color: rgba(15,118,110,.45); background: #f0fdfa; color: var(--teal); font-weight: 600; }
+    .lg-node.wait { border-color: var(--amber); background: var(--amber-soft); color: #92400e; font-weight: 700; }
+
+    .hitl-card { border: 1.5px solid var(--amber); background: #fffbeb; border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .clause { font-size: 12px; background: #fff; border: 1px solid rgba(217,119,6,.3); border-radius: 7px; padding: 7px 9px; margin-top: 6px; }
+    .sar-card { border: 1.5px solid var(--teal); background: #f0fdfa; border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 12.5px; }
+    .top-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .top-table th, .top-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    .top-table tr { cursor: pointer; } .top-table tr:hover { background: var(--alt); }
+    .eval-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 8px; }
+    .eval-item { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--alt); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="mark">AML</div>
+        <div>
+          <h1>AML Graph Copilot · 营业部可疑交易图智能与合规复核工作台</h1>
+          <small>5-Pattern Graph Mining · 60-Day Time-Decayed Trust Propagation · LangGraph HITL SAR Copilot</small>
+        </div>
+      </div>
+      <div class="pills">
+        <span class="pill warn">100% 模拟数据 · 辅助初筛 / 人工复核</span>
+        <span class="pill ok" id="kpi-hit">核心命中: 14/14</span>
+        <span class="pill ok" id="kpi-sep">区分度: 6.1×</span>
+        <button class="pill btn" id="eval-btn" type="button">合规评测 (/api/eval)</button>
+        <a class="pill btn" href="/docs" target="_blank">API 文档 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div>
+      <section class="panel" id="eval-panel" hidden>
+        <div class="phead">
+          <h2 class="ptitle">原型准确率与合规边界评测 <span class="tag" id="eval-sum">--</span></h2>
+          <button type="button" id="eval-close">收起</button>
+        </div>
+        <div class="eval-grid" id="eval-grid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="phead">
+          <h2 class="ptitle">资金流关系图谱与 2-Hop 邻域穿透 <span class="tag" id="graph-meta">69 账户 · 117 有向边</span></h2>
+        </div>
+        <div class="chips" id="pattern-filters">
+          <button type="button" class="active" data-pat="all">全部结构</button>
+          <button type="button" data-pat="紧密团伙">紧密团伙</button>
+          <button type="button" data-pat="环形回路">环形回路</button>
+          <button type="button" data-pat="资金漏斗">资金漏斗</button>
+          <button type="button" data-pat="资金扇出">资金扇出</button>
+          <button type="button" data-pat="中转节点">中转节点</button>
+        </div>
+        <div class="chips" id="quick-accounts">
+          <button type="button" data-acc="G0">G0 (团伙头目 1.00)</button>
+          <button type="button" data-acc="G2">G2 (团伙 0.90)</button>
+          <button type="button" data-acc="F_HUB">F_HUB (资金漏斗)</button>
+          <button type="button" data-acc="D_SRC">D_SRC (资金扇出)</button>
+          <button type="button" data-acc="B_PASS">B_PASS (中转过桥)</button>
+          <button type="button" data-acc="N003">N003 (正常误报样本)</button>
+        </div>
+        <div class="graph-box">
+          <svg id="graph-svg" viewBox="0 0 800 440"></svg>
+        </div>
+        <div class="legend">
+          <span class="leg"><i style="background:#ef4444"></i> 资金漏斗</span>
+          <span class="leg"><i style="background:#f59e0b"></i> 资金扇出</span>
+          <span class="leg"><i style="background:#3b82f6"></i> 环形回路</span>
+          <span class="leg"><i style="background:#8b5cf6"></i> 中转节点</span>
+          <span class="leg"><i style="background:#0f766e"></i> 紧密团伙</span>
+          <span class="leg"><i style="background:#94a3b8"></i> 正常上下文</span>
+        </div>
+
+        <div class="sliders">
+          <div class="sl-box">
+            <label>传播系数 α：<strong id="alpha-v">0.60</strong></label>
+            <input type="range" id="alpha" min="0" max="0.9" step="0.05" value="0.6" style="width:100%" />
+          </div>
+          <div class="sl-box">
+            <label>时间衰减半衰期：<strong id="hl-v">60 天</strong></label>
+            <input type="range" id="hl" min="15" max="180" step="15" value="60" style="width:100%" />
+          </div>
+          <div class="sl-box">
+            <label>信任锚点抑制：<strong id="anch-v">0.70</strong></label>
+            <input type="range" id="anch" min="0.2" max="1.0" step="0.05" value="0.7" style="width:100%" />
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel">
+        <div class="phead">
+          <h2 class="ptitle">账户穿透与 LangGraph 合规调查 Copilot <span class="tag amber" id="acc-badge">G0</span></h2>
+        </div>
+        <div class="kpi-3">
+          <div class="kpi"><small>传播后风险分</small><strong id="acc-score">--</strong></div>
+          <div class="kpi"><small>结构种子分</small><strong id="acc-seed">--</strong></div>
+          <div class="kpi"><small>总流入 / 流出</small><strong id="acc-flow" style="font-size:12.5px">--</strong></div>
+        </div>
+        <div id="acc-reason" style="font-size:12.5px;background:var(--alt);padding:9px 11px;border-radius:8px;border:1px solid var(--line)">点击左侧图谱节点查看详情。</div>
+
+        <div class="lg-strip" id="lg-strip"></div>
+
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="primary" id="propose-btn" type="button">启动 LangGraph 合规调查 (Propose SAR)</button>
+        </div>
+
+        <div class="hitl-card" id="hitl-card" hidden>
+          <strong style="color:#92400e">⏸ HITL 合规官复核门（LangGraph interrupt）</strong>
+          <div id="hitl-clauses"></div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="primary" id="btn-confirm" type="button">✓ 确认可疑 · 生成 SAR 初稿</button>
+            <button class="danger" id="btn-dismiss" type="button">✕ 标记正常误报（排除）</button>
+          </div>
+        </div>
+
+        <div class="sar-card" id="sar-card" hidden></div>
+      </section>
+
+      <section class="panel">
+        <div class="phead">
+          <h2 class="ptitle">Top 风险账户排序（点击联动图谱）</h2>
+        </div>
+        <table class="top-table">
+          <thead><tr><th>账户</th><th>角色/模式</th><th>入/出度</th><th>风险分</th></tr></thead>
+          <tbody id="top-tbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const PAT_COLOR = {
+      "资金漏斗": "#ef4444", "资金扇出": "#f59e0b", "环形回路": "#3b82f6",
+      "中转节点": "#8b5cf6", "紧密团伙": "#0f766e", "正常": "#94a3b8"
+    };
+    let graphData = { nodes: [], edges: [], stats: {} }, lgNodes = [];
+    let selectedAcc = "G0", activePat = "all", activeThread = null;
+
+    function renderLgStrip(done = [], waitId = null) {
+      $("lg-strip").innerHTML = lgNodes.map(n => {
+        const cls = n.id === waitId ? "wait" : (done.includes(n.id) ? "done" : "");
+        return `<div class="lg-node ${cls}">${n.label}</div>`;
+      }).join("");
+    }
+
+    function drawGraph() {
+      const svg = $("graph-svg");
+      const nodes = graphData.nodes;
+      if (!nodes.length) return;
+      const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y);
+      const minX = Math.min(...xs) - 0.4, maxX = Math.max(...xs) + 0.4;
+      const minY = Math.min(...ys) - 0.4, maxY = Math.max(...ys) + 0.4;
+      const sx = x => 40 + ((x - minX) / Math.max(0.1, maxX - minX)) * 720;
+      const sy = y => 405 - ((y - minY) / Math.max(0.1, maxY - minY)) * 370;
+
+      const nodeMap = Object.fromEntries(nodes.map(n => [n.id, n]));
+      const egoIds = new Set([selectedAcc]);
+      graphData.edges.forEach(e => {
+        if (e.src === selectedAcc || e.dst === selectedAcc) { egoIds.add(e.src); egoIds.add(e.dst); }
+      });
+
+      let html = `<defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#94a3b8"/></marker></defs>`;
+      graphData.edges.forEach(e => {
+        const a = nodeMap[e.src], b = nodeMap[e.dst];
+        if (!a || !b) return;
+        const isEgo = e.src === selectedAcc || e.dst === selectedAcc;
+        const op = isEgo ? 0.85 : (activePat === "all" ? 0.18 : 0.08);
+        const col = isEgo ? "#0f766e" : "#94a3b8";
+        html += `<line x1="${sx(a.x).toFixed(1)}" y1="${sy(a.y).toFixed(1)}" x2="${sx(b.x).toFixed(1)}" y2="${sy(b.y).toFixed(1)}" stroke="${col}" stroke-width="${isEgo ? 2.2 : 1}" opacity="${op}" marker-end="url(#arr)"><title>${e.src} → ${e.dst}: ¥${e.amount.toLocaleString()} (${e.last_date})</title></line>`;
+      });
+
+      nodes.forEach(n => {
+        const cx = sx(n.x).toFixed(1), cy = sy(n.y).toFixed(1);
+        const col = PAT_COLOR[n.pattern] || "#94a3b8";
+        const isSel = n.id === selectedAcc;
+        const isPatMatch = activePat === "all" || n.pattern === activePat || n.hits.includes(activePat);
+        const op = (isSel || egoIds.has(n.id)) ? 1 : (isPatMatch ? 0.82 : 0.18);
+        const r = isSel ? 11 : (n.role === "suspicious" ? 6 + n.score * 4 : 4.5);
+        html += `<g style="cursor:pointer" opacity="${op}" data-nid="${n.id}">
+          ${isSel ? `<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#d97706" stroke-width="2.5"/>` : ""}
+          <circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="${col}" stroke="#fff" stroke-width="1.4"><title>${n.id} (${n.pattern}) · 风险 ${n.score}</title></circle>
+          ${(isSel || n.score >= 0.45) ? `<text x="${cx}" y="${(Number(cy) - r - 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${n.id}</text>` : ""}
+        </g>`;
+      });
+      svg.innerHTML = html;
+      svg.querySelectorAll("[data-nid]").forEach(g => { g.onclick = () => selectAccount(g.dataset.nid); });
+    }
+
+    function selectAccount(id) {
+      selectedAcc = id;
+      const n = graphData.nodes.find(x => x.id === id);
+      if (!n) return;
+      $("acc-badge").textContent = `${n.id} · ${n.pattern}`;
+      $("acc-score").textContent = n.score.toFixed(3);
+      $("acc-seed").textContent = n.seed.toFixed(3);
+      $("acc-flow").textContent = `¥${Math.round(n.in_amt/1000)}k / ¥${Math.round(n.out_amt/1000)}k`;
+      $("acc-reason").innerHTML = `<strong>预警依据：</strong>${n.reason}<br/><strong>命中结构：</strong>${n.hits.join("、") || "无直接结构命中（邻接传染/正常）"}`;
+      $("hitl-card").hidden = true;
+      $("sar-card").hidden = true;
+      renderLgStrip();
+      drawGraph();
+    }
+
+    async function runAnalyze() {
+      const body = {
+        alpha: Number($("alpha").value),
+        half_life_days: Number($("hl").value),
+        anchor_damping: Number($("anch").value),
+      };
+      $("alpha-v").textContent = body.alpha.toFixed(2);
+      $("hl-v").textContent = `${body.half_life_days} 天`;
+      $("anch-v").textContent = body.anchor_damping.toFixed(2);
+      graphData = await (await fetch("/api/analyze", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+      })).json();
+      const st = graphData.stats;
+      $("kpi-hit").textContent = `核心命中: ${st.core_hit}/${st.core_total}`;
+      $("kpi-sep").textContent = `区分度: ${st.separation}×`;
+      $("graph-meta").textContent = `${st.total_accounts} 账户 · ${st.total_edges} 有向边`;
+
+      const top = [...graphData.nodes].sort((a, b) => b.score - a.score).slice(0, 10);
+      $("top-tbody").innerHTML = top.map(n => `
+        <tr data-acc="${n.id}">
+          <td><strong>${n.id}</strong></td>
+          <td>${n.pattern} (${n.role === "normal" ? "正常" : "可疑"})</td>
+          <td>${n.in_deg} / ${n.out_deg}</td>
+          <td><span class="tag ${n.score>=0.6?'bad':(n.score>=0.28?'amber':'')}">${n.score.toFixed(3)}</span></td>
+        </tr>`).join("");
+      $("top-tbody").querySelectorAll("tr").forEach(tr => { tr.onclick = () => selectAccount(tr.dataset.acc); });
+      selectAccount(selectedAcc);
+    }
+
+    $("propose-btn").onclick = async () => {
+      const res = await (await fetch("/api/investigate/propose", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ account_id: selectedAcc, alpha: Number($("alpha").value), half_life_days: Number($("hl").value), anchor_damping: Number($("anch").value) })
+      })).json();
+      activeThread = res.thread_id;
+      renderLgStrip(res.trace, "hitl_compliance_review");
+      const p = res.proposal || {};
+      $("hitl-clauses").innerHTML = (p.matched_clauses || []).map(c => `<div class="clause"><strong>${c.pattern}：</strong>${c.clause}</div>`).join("");
+      $("hitl-card").hidden = false;
+      $("sar-card").hidden = true;
+    };
+
+    async function decide(decision) {
+      const res = await (await fetch("/api/investigate/decide", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ thread_id: activeThread, decision, note: decision === "confirm_sar" ? "合规官复核确认可疑" : "正常业务误报排除" })
+      })).json();
+      renderLgStrip(res.trace);
+      $("hitl-card").hidden = true;
+      const s = res.sar_draft;
+      $("sar-card").innerHTML = `<strong>${s.case_id} · ${s.verdict_label}</strong><div style="margin-top:4px">${s.reason}</div><div style="margin-top:6px;color:var(--mut);font-size:11.5px">${s.compliance_boundary}</div>`;
+      $("sar-card").hidden = false;
+    }
+
+    $("btn-confirm").onclick = () => decide("confirm_sar");
+    $("btn-dismiss").onclick = () => decide("dismiss_fp");
+    ["alpha", "hl", "anch"].forEach(id => $(id).addEventListener("input", runAnalyze));
+    $("pattern-filters").querySelectorAll("button").forEach(b => {
+      b.onclick = () => {
+        $("pattern-filters").querySelectorAll("button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active"); activePat = b.dataset.pat; drawGraph();
+      };
+    });
+    $("quick-accounts").querySelectorAll("button").forEach(b => { b.onclick = () => selectAccount(b.dataset.acc); });
+    $("eval-btn").onclick = async () => {
+      $("eval-panel").hidden = false;
+      const d = await (await fetch("/api/eval")).json();
+      $("eval-sum").textContent = `${d.passed}/${d.total} 通过 (${(d.pass_rate*100).toFixed(0)}%)`;
+      $("eval-grid").innerHTML = d.cases.map(c => `<div class="eval-item"><strong>${c.passed?"✅":"❌"} ${c.name}</strong><span>${c.detail}</span></div>`).join("");
+    };
+    $("eval-close").onclick = () => { $("eval-panel").hidden = true; };
+
+    (async () => {
+      lgNodes = (await (await fetch("/api/graph-topology")).json()).nodes;
+      renderLgStrip();
+      await runAnalyze();
+    })();
+  </script>
+</body>
+</html>
