@@ -32,6 +32,8 @@ class AMLGraphCopilotTests(unittest.TestCase):
             ).json()
             self.assertEqual(d1["status"], "completed")
             self.assertEqual(d1["sar_draft"]["verdict"], "confirm_sar")
+            self.assertIn("SAR-MOCK-G0", d1["sar_markdown"])
+            self.assertIn("100% 随机模拟数据", d1["sar_markdown"])
 
             p2 = client.post("/api/investigate/propose", json={"account_id": "N003"}).json()
             d2 = client.post(

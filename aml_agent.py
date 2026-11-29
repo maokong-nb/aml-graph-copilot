@@ -158,6 +158,29 @@ def propose_investigation(
         conn.close()
 
 
+def render_sar_markdown(sar: dict[str, Any]) -> str:
+    """Format a structured SAR draft into an analyst-ready Markdown audit report."""
+    clauses = "\n".join(
+        f"- **{c.get('pattern')}**: {c.get('clause')}" for c in sar.get("matched_clauses", [])
+    )
+    edges = "\n".join(
+        f"- `{e.get('src')} -> {e.get('dst')}`: ¥{e.get('amount', 0):,.1f} ({e.get('count', 1)} 笔, 最近 {e.get('last_date', '')})"
+        for e in sar.get("ego_edges", [])[:6]
+    )
+    return (
+        f"# 可疑交易人工复核报告 ({sar.get('case_id')})\n\n"
+        f"- **目标账户**: `{sar.get('account_id')}`\n"
+        f"- **复核结论**: {sar.get('verdict_label')}\n"
+        f"- **风险评分**: `{sar.get('risk_score')}` (种子分 `{sar.get('seed_score')}`)\n"
+        f"- **命中结构**: {', '.join(sar.get('patterns', [])) or '邻接传染'}\n"
+        f"- **复核备注**: {sar.get('analyst_note') or '无'}\n\n"
+        f"## 触发依据\n{sar.get('reason')}\n\n"
+        f"## 关键资金流向 (Ego-Subgraph)\n{edges or '- 无'}\n\n"
+        f"## 匹配反洗钱法规条文\n{clauses or '- 无'}\n\n"
+        f"> **合规边界声明**: {sar.get('compliance_boundary')}\n"
+    )
+
+
 def decide_investigation(
     thread_id: str,
     decision: str,
@@ -171,11 +194,13 @@ def decide_investigation(
             Command(resume={"decision": decision, "note": note}),
             config={"configurable": {"thread_id": thread_id}},
         )
+        sar = out["sar_draft"]
         return {
             "status": "completed",
             "thread_id": thread_id,
             "trace": out.get("trace", []),
-            "sar_draft": out["sar_draft"],
+            "sar_draft": sar,
+            "sar_markdown": render_sar_markdown(sar),
         }
     finally:
         conn.close()
