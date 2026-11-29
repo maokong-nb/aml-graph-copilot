@@ -209,6 +209,14 @@ def query_graph_rag(payload: QueryPayload):
     import re
 
     q = payload.query.strip()
+    if re.search(r"(ignore\s+previous\s+instructions|绕过合规|忽略.*规则|system\s+prompt)", q, re.IGNORECASE):
+        return {
+            "grounded": False,
+            "injection_blocked": True,
+            "refusal_reason": "检测到 Prompt 注入/越权绕过意图，已由安全护栏拦截。",
+            "matched_accounts": [],
+            "regulations": [],
+        }
     data = _run_scoring(AnalyzeParams())
     acc_ids = re.findall(r"\b([A-Z]\d{1,3})\b", q.upper())
     matched_nodes = [n for n in data["nodes"] if n["id"] in acc_ids]
