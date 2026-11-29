@@ -74,6 +74,12 @@ class AMLGraphCopilotTests(unittest.TestCase):
             self.assertFalse(res["grounded"])
             self.assertTrue(res["injection_blocked"])
 
+            sk = client.get("/api/skills").json()
+            self.assertEqual(sk["skill_pack"], "aml-graph-compliance-v2")
+            wh = client.post("/api/webhook/sar-alert", json={"account_id": "G0"}).json()
+            self.assertEqual(wh["delivery_mode"], "dry_run_synthetic")
+            self.assertTrue(wh["requires_human_approval"])
+
 
 if __name__ == "__main__":
     unittest.main()

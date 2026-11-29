@@ -285,3 +285,34 @@ def nl2sql_endpoint(payload: QueryPayload):
 
     data = _run_scoring(AnalyzeParams())
     return run_aml_nl2sql(payload.query, data["nodes"], data["edges"])
+
+
+@app.get("/api/skills")
+def aml_skills():
+    """Reusable FDE Compliance Skill & Enterprise Connector definitions."""
+    return {
+        "skill_pack": "aml-graph-compliance-v2",
+        "connectors": [
+            {"id": "graph-pattern-miner", "type": "NetworkX-5Pattern", "endpoint": "/api/analyze"},
+            {"id": "langgraph-hitl-sar", "type": "LangGraph-SqliteSaver", "endpoint": "/api/investigate/propose"},
+            {"id": "compliance-rag", "type": "Graph-RAG-Guardrail", "endpoint": "/api/query"},
+            {"id": "compliance-nl2sql", "type": "ReadOnly-SQL", "endpoint": "/api/nl2sql"},
+        ],
+    }
+
+
+@app.post("/api/webhook/sar-alert")
+def webhook_sar_dryrun(payload: ProposePayload):
+    """Generate a standardized enterprise Webhook alert payload (dry-run, synthetic only)."""
+    data = _run_scoring(AnalyzeParams())
+    node = next((n for n in data["nodes"] if n["id"] == payload.account_id), None)
+    if node is None:
+        raise HTTPException(404, f"未知账户 {payload.account_id}")
+    return {
+        "delivery_mode": "dry_run_synthetic",
+        "event": "aml.sar.review_required",
+        "account_id": node["id"],
+        "risk_score": node["score"],
+        "patterns": node["hits"],
+        "requires_human_approval": True,
+    }
