@@ -55,6 +55,7 @@ def compliance_rag_match(state: AMLInvestigationState) -> dict[str, Any]:
 
 def hitl_compliance_review(state: AMLInvestigationState) -> dict[str, Any]:
     info = state["account_info"]
+    edges = sorted(state.get("ego_edges", []), key=lambda e: e.get("amount", 0), reverse=True)[:4]
     res = interrupt(
         {
             "type": "aml_hitl_review",
@@ -63,6 +64,7 @@ def hitl_compliance_review(state: AMLInvestigationState) -> dict[str, Any]:
             "hits": info.get("hits", []),
             "matched_clauses": state.get("matched_clauses", []),
             "ego_edges_count": len(state.get("ego_edges", [])),
+            "top_ego_flows": edges,
         }
     )
     decision = res.get("decision", "confirm_sar") if isinstance(res, dict) else "confirm_sar"

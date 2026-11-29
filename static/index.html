@@ -220,6 +220,7 @@
     };
     let graphData = { nodes: [], edges: [], stats: {} }, lgNodes = [];
     let selectedAcc = "G0", activePat = "all", activeThread = null;
+    let triageStats = { confirmed: 0, dismissed: 0 };
 
     function renderLgStrip(done = [], waitId = null) {
       $("lg-strip").innerHTML = lgNodes.map(n => {
@@ -323,7 +324,11 @@
       activeThread = res.thread_id;
       renderLgStrip(res.trace, "hitl_compliance_review");
       const p = res.proposal || {};
-      $("hitl-clauses").innerHTML = (p.matched_clauses || []).map(c => `<div class="clause"><strong>${c.pattern}：</strong>${c.clause}</div>`).join("");
+      const flowHtml = (p.top_ego_flows || []).length
+        ? `<div class="clause"><strong>关键资金流链条（Top ${p.top_ego_flows.length} / 共 ${p.ego_edges_count} 条边）：</strong>` +
+          p.top_ego_flows.map(e => `${e.src} → ${e.dst} (¥${e.amount.toLocaleString()} · ${e.count}次)`).join(" ； ") + `</div>`
+        : "";
+      $("hitl-clauses").innerHTML = flowHtml + (p.matched_clauses || []).map(c => `<div class="clause"><strong>${c.pattern}：</strong>${c.clause}</div>`).join("");
       $("hitl-card").hidden = false;
       $("sar-card").hidden = true;
     };
@@ -333,13 +338,18 @@
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ thread_id: activeThread, decision, note: decision === "confirm_sar" ? "合规官复核确认可疑" : "正常业务误报排除" })
       })).json();
+      if (decision === "confirm_sar") triageStats.confirmed += 1;
+      else triageStats.dismissed += 1;
       renderLgStrip(res.trace);
       $("hitl-card").hidden = true;
       const s = res.sar_draft;
       $("sar-card").innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <strong>${s.case_id} · ${s.verdict_label}</strong>
-          <button type="button" id="btn-export-sar" style="font-size:11.5px;padding:3px 9px">导出 SAR 审计 JSON ↗</button>
+          <span style="display:flex;gap:6px;align-items:center">
+            <span class="tag">已确认 ${triageStats.confirmed} · 已排除 ${triageStats.dismissed}</span>
+            <button type="button" id="btn-export-sar" style="font-size:11.5px;padding:3px 9px">导出 SAR 审计 JSON ↗</button>
+          </span>
         </div>
         <div style="margin-top:4px">${s.reason}</div>
         <div style="margin-top:6px;color:var(--mut);font-size:11.5px">${s.compliance_boundary}</div>`;
