@@ -9,190 +9,245 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #d7d8dc; --canvas: #f5f5f7; --card: #ffffff; --dock: #ededf0; --alt: #f8f8fa;
-      --fg: #141416; --body: #2c2c30; --mut: #6e6e73; --line: rgba(0, 0, 0, 0.06);
-      --teal: #e05636; --teal-soft: rgba(224, 86, 54, .11);
-      --amber: #c2410c; --amber-soft: rgba(224, 86, 54, .12);
-      --bad: #dc2626; --bad-soft: rgba(220, 38, 38, .10); --mono: "JetBrains Mono", ui-monospace, monospace;
+      --bg-outer: linear-gradient(155deg, #dfe1e5 0%, #c8cbd1 100%);
+      --paper: #ffffff;
+      --paper-alt: #f7f7f9;
+      --tile: #f4f5f7;
+      --ink: #17191c;
+      --body: #34383f;
+      --mut: #7c828d;
+      --line: #ebebef;
+      --slate-hero: linear-gradient(125deg, #2d333b 0%, #4d5560 46%, #8e6d52 82%, #3a3f47 100%);
+      --teal: #1e293b;
+      --teal-soft: #eef0f4;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      --sans: "Plus Jakarta Sans", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100vh; padding: 14px 18px 28px;
-      background: linear-gradient(145deg, #d7d8dc 0%, #c8c9ce 100%);
-      color: var(--body); font: 13.5px/1.55 "Inter", "Plus Jakarta Sans", "Microsoft YaHei", sans-serif;
+      margin: 0; min-height: 100vh; padding: 20px;
+      background: var(--bg-outer); color: var(--body);
+      font: 13.5px/1.55 var(--sans);
     }
-    .topbar {
-      max-width: 1440px; margin: 0 auto 14px; background: #232325; color: #f4f4f6;
-      border-radius: 18px; box-shadow: 0 12px 32px rgba(0,0,0,.14); position: relative; z-index: 30;
+    .editorial-shell {
+      max-width: 1420px; margin: 0 auto; background: var(--paper);
+      box-shadow: 0 28px 70px rgba(17, 24, 39, 0.14);
+      display: grid; grid-template-columns: 56px minmax(0, 1fr) 410px;
+      min-height: 840px; border-radius: 6px; overflow: hidden;
     }
-    .topbar-inner { padding: 11px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 11px; }
-    .mark {
-      width: 32px; height: 32px; border-radius: 999px; background: linear-gradient(135deg,#e05636,#f07b5f);
-      color: #fff; font: 700 11.5px var(--mono); display: grid; place-items: center; box-shadow: 0 4px 12px rgba(224,86,54,0.35);
+    @media (max-width: 1120px) {
+      .editorial-shell { grid-template-columns: 1fr; }
+      .icon-rail { display: none; }
     }
-    .brand h1 { margin: 0; font-size: 15.5px; color: #fff; font-weight: 600; }
-    .brand small { display: block; font-size: 11px; color: #a1a1aa; }
-    .pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .pill { font: 600 11px var(--mono); padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.08); color: #e4e4e7; text-decoration: none; cursor: default; }
-    .pill.ok { border-color: rgba(52,211,153,.28); background: rgba(52,211,153,.14); color: #34d399; }
-    .pill.warn { border-color: rgba(251,191,36,.32); background: rgba(251,191,36,.14); color: #fbbf24; }
-    .pill.btn { cursor: pointer; } .pill.btn:hover { background: rgba(255,255,255,0.16); color: #fff; }
-    .panel .pill { background: #f3f4f6; color: var(--fg); border-color: rgba(0,0,0,0.09); font-family: inherit; font-weight: 600; cursor: pointer; }
-    .panel .pill:hover { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
-
-    .layout {
-      max-width: 1440px; margin: 0 auto; padding: 18px;
-      background: var(--canvas); border-radius: 24px; box-shadow: 0 24px 60px rgba(0,0,0,.10);
-      display: grid; grid-template-columns: minmax(480px, 7.2fr) minmax(360px, 4.8fr); gap: 16px; align-items: start;
+    .icon-rail {
+      background: #fff; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center; padding: 18px 0; gap: 18px;
     }
-    @media (max-width: 1060px) { .layout { grid-template-columns: 1fr; } }
-    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 4px 18px rgba(0,0,0,.035); }
-    .layout > div:nth-child(2) {
-      background: radial-gradient(circle at 52% -8%, rgba(224,86,54,0.14) 0%, transparent 52%), var(--dock);
-      border-radius: 20px; padding: 14px; border: 1px solid rgba(255,255,255,0.7);
+    .rail-logo {
+      width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ink);
+      display: grid; place-items: center; font: 700 10px var(--mono); color: var(--ink);
     }
-    .phead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-    .ptitle { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--fg); display: flex; align-items: center; gap: 8px; letter-spacing: -0.01em; }
-    .tag { font: 600 10.5px var(--mono); padding: 2px 8px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); }
-    .tag.amber { background: var(--amber-soft); color: #c2410c; }
+    .rail-icon {
+      width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center;
+      color: var(--mut); text-decoration: none; border: none; background: transparent; cursor: pointer;
+      font-size: 14px; transition: all .15s;
+    }
+    .rail-icon:hover, .rail-icon.active { background: var(--tile); color: var(--ink); }
+    .center-stage { padding: 20px 26px 26px; min-width: 0; background: #fff; }
+    .hero-banner {
+      position: relative; border-radius: 4px; overflow: hidden;
+      background:
+        radial-gradient(circle at 76% 32%, rgba(217, 140, 74, 0.42) 0%, rgba(217, 140, 74, 0.0) 50%),
+        var(--slate-hero);
+      color: #fff; padding: 24px 26px 0; margin-bottom: 16px;
+      box-shadow: 0 18px 40px rgba(20, 24, 31, 0.18);
+    }
+    .hero-watermark {
+      position: absolute; right: 20px; bottom: 48px;
+      font: 800 84px/1 var(--sans); color: rgba(255,255,255,0.08);
+      letter-spacing: -0.04em; pointer-events: none; user-select: none;
+    }
+    .hero-top-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .hero-tag {
+      font: 600 10.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+      color: rgba(255,255,255,0.78);
+    }
+    .hero-stats { display: flex; gap: 12px; font: 600 11.5px var(--mono); color: rgba(255,255,255,0.88); }
+    .hero-banner h1 { margin: 0; font-size: 25px; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
+    .hero-sub { margin: 6px 0 16px; font-size: 12.5px; color: rgba(255,255,255,0.76); max-width: 620px; }
+    .hero-actions {
+      display: grid; grid-template-columns: 1fr 1fr; margin: 0 -26px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      background: rgba(25, 29, 35, 0.48); backdrop-filter: blur(8px);
+    }
+    .hero-action-btn {
+      border: none; background: transparent; color: #fff; padding: 12px 24px;
+      font: 500 12.5px var(--sans); cursor: pointer; text-align: left;
+      display: flex; align-items: center; justify-content: space-between;
+      text-decoration: none; transition: background .15s;
+    }
+    .hero-action-btn + .hero-action-btn { border-left: 1px solid rgba(255,255,255,0.14); }
+    .hero-action-btn:hover { background: rgba(255,255,255,0.08); }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 10px; flex-wrap: wrap; }
+    .sec-title { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+    .tag { font: 600 10.5px var(--mono); padding: 2px 8px; border-radius: 4px; background: var(--teal-soft); color: var(--ink); }
+    .tag.ok { background: #ecfdf5; color: #065f46; }
+    .tag.amber { background: var(--amber-soft); color: var(--amber); }
     .tag.bad { background: var(--bad-soft); color: var(--bad); }
-
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    button { font: 600 12px inherit; border-radius: 999px; padding: 6px 12px; cursor: pointer; border: 1px solid rgba(0,0,0,0.09); background: #fff; color: var(--fg); transition: all .15s; }
-    button:hover { border-color: var(--fg); }
-    button.active { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
-    button.primary { background: #1d1d1f; color: #fff; border-color: #1d1d1f; padding: 8px 16px; }
+    button {
+      font: 500 12px var(--sans); border-radius: 4px; padding: 6px 11px; cursor: pointer;
+      border: 1px solid var(--line); background: var(--paper-alt); color: var(--ink); transition: all .15s;
+    }
+    button:hover { border-color: #c5c8d0; background: #fff; }
+    button.active, button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
     button.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-
-    .graph-box { border: 1px solid var(--line); border-radius: 12px; background: #fbfaf7; position: relative; overflow: hidden; }
-    #graph-svg { width: 100%; height: 420px; display: block; }
-    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 11.5px; color: var(--mut); }
+    .graph-box { border: 1px solid var(--line); border-radius: 4px; background: #fcfcfd; overflow: hidden; }
+    #graph-svg { width: 100%; height: 390px; display: block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 11px; color: var(--mut); }
     .leg { display: inline-flex; align-items: center; gap: 5px; }
-    .leg i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-
-    .sliders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+    .leg i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+    .sliders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
     @media (max-width: 720px) { .sliders { grid-template-columns: 1fr; } }
-    .sl-box { background: var(--alt); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; font-size: 12px; }
-    .sl-box strong { font-family: var(--mono); color: var(--teal); }
-
+    .sl-box { background: var(--paper-alt); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; font-size: 11.5px; }
+    .sl-box strong { font-family: var(--mono); color: var(--ink); }
+    input[type="range"] { accent-color: var(--ink); }
+    .invest-strip { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper-alt); }
     .kpi-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
-    .kpi { background: var(--alt); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; }
-    .kpi small { display: block; font-size: 11px; color: var(--mut); }
-    .kpi strong { font: 700 15px var(--mono); color: var(--fg); }
-
+    .kpi { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; }
+    .kpi small { display: block; font-size: 10.5px; color: var(--mut); }
+    .kpi strong { font: 700 14.5px var(--mono); color: var(--ink); }
     .lg-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
-    .lg-node { border: 1px solid var(--line); border-radius: 7px; padding: 6px 7px; font-size: 11px; background: var(--alt); text-align: center; }
-    .lg-node.done { border-color: rgba(15,118,110,.45); background: #f0fdfa; color: var(--teal); font-weight: 600; }
-    .lg-node.wait { border-color: var(--amber); background: var(--amber-soft); color: #92400e; font-weight: 700; }
-
-    .hitl-card { border: 1.5px solid var(--amber); background: #fffbeb; border-radius: 10px; padding: 12px; margin-top: 10px; }
-    .clause { font-size: 12px; background: #fff; border: 1px solid rgba(217,119,6,.3); border-radius: 7px; padding: 7px 9px; margin-top: 6px; }
-    .sar-card { border: 1.5px solid var(--teal); background: #f0fdfa; border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 12.5px; }
-    .top-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .top-table th, .top-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
-    .top-table tr { cursor: pointer; } .top-table tr:hover { background: var(--alt); }
-    .eval-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 8px; }
-    .eval-item { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--alt); font-size: 12px; }
+    .lg-node { border: 1px solid var(--line); border-radius: 4px; padding: 6px; font-size: 10.5px; background: #fff; text-align: center; color: var(--mut); }
+    .lg-node.done { border-color: #10b981; background: #ecfdf5; color: #065f46; font-weight: 600; }
+    .lg-node.wait { border-color: #d97706; background: #fffbeb; color: #92400e; font-weight: 700; }
+    .hitl-card { border: 1px solid #f59e0b; background: #fffbeb; border-radius: 4px; padding: 12px; margin-top: 10px; }
+    .clause { font-size: 11.5px; background: #fff; border: 1px solid #fde68a; border-radius: 4px; padding: 7px 9px; margin-top: 6px; }
+    .sar-card { border: 1px solid #10b981; background: #ecfdf5; border-radius: 4px; padding: 12px; margin-top: 10px; font-size: 12px; }
+    .right-rail { background: #fafafc; border-left: 1px solid var(--line); padding: 20px 22px; min-width: 0; }
+    .tile-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+      background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; margin-bottom: 18px;
+    }
+    .tile-grid button {
+      border: none; border-radius: 0; background: #fff; padding: 13px 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; color: var(--body); text-align: center;
+    }
+    .tile-grid button:hover { background: var(--paper-alt); }
+    .tile-grid button.active { background: var(--ink); color: #fff; }
+    .tile-grid button span { font: 500 10px var(--mono); opacity: .7; }
+    .side-card { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 14px; margin-bottom: 14px; }
+    .pill { font: 500 11px var(--sans); padding: 4px 9px; border-radius: 4px; border: 1px solid var(--line); background: var(--paper-alt); color: var(--ink); }
+    .pill:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .top-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .top-table th, .top-table td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+    .top-table tr { cursor: pointer; } .top-table tr:hover { background: var(--paper-alt); }
+    .eval-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 8px; }
+    .eval-item { border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; background: var(--paper-alt); font-size: 11.5px; }
+    .eval-item strong { display: block; color: var(--ink); margin-bottom: 2px; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="mark">AML</div>
-        <div>
-          <h1>AML Graph Copilot · 营业部可疑交易图智能与合规复核工作台</h1>
-          <small>5-Pattern Graph Mining · 60-Day Time-Decayed Trust Propagation · LangGraph HITL SAR Copilot</small>
-        </div>
-      </div>
-      <div class="pills">
-        <span class="pill warn">100% 模拟数据 · 辅助初筛 / 人工复核</span>
-        <span class="pill ok" id="kpi-hit">核心命中: 14/14</span>
-        <span class="pill ok" id="kpi-sep">区分度: 6.1×</span>
-        <button class="pill btn" id="eval-btn" type="button">合规评测 (/api/eval)</button>
-        <a class="pill btn" href="/docs" target="_blank">API 文档 ↗</a>
-      </div>
-    </div>
-  </header>
+  <div class="editorial-shell">
+    <aside class="icon-rail" aria-label="Workspace Navigation">
+      <div class="rail-logo">AML</div>
+      <button class="rail-icon active" type="button" title="图谱穿透">◎</button>
+      <button class="rail-icon" type="button" title="合规评测" onclick="document.getElementById('eval-btn').click()">⊞</button>
+      <button class="rail-icon" type="button" title="Graph-RAG" onclick="document.getElementById('rag-input').focus()">⌘</button>
+      <a class="rail-icon" href="/docs" target="_blank" title="API 文档">↗</a>
+    </aside>
 
-  <main class="layout">
-    <div>
-      <section class="panel" id="eval-panel" hidden>
-        <div class="phead">
-          <h2 class="ptitle">原型准确率与合规边界评测 <span class="tag" id="eval-sum">--</span></h2>
+    <main class="center-stage">
+      <section class="hero-banner">
+        <div class="hero-watermark">01</div>
+        <div class="hero-top-meta">
+          <span class="hero-tag">CITIC SECURITIES · GRAPH AML &amp; LANGGRAPH HITL · 100% 模拟数据</span>
+          <div class="hero-stats">
+            <span id="kpi-hit">核心命中: 14/14</span>
+            <span>·</span>
+            <span id="kpi-sep">区分度: 6.1×</span>
+          </div>
+        </div>
+        <h1>AML Graph Copilot</h1>
+        <p class="hero-sub">营业部可疑交易图智能与合规复核工作台 · 5-Pattern Graph Mining · 60-Day Time-Decayed Trust Propagation</p>
+        <div class="hero-actions">
+          <button class="hero-action-btn" id="propose-btn" type="button">
+            <span>▶ 启动 LangGraph 合规调查 (Propose SAR)</span>
+            <span>→</span>
+          </button>
+          <button class="hero-action-btn" id="eval-btn" type="button">
+            <span>⊞ 运行合规边界评测 (/api/eval)</span>
+            <span>↗</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="side-card" id="eval-panel" hidden>
+        <div class="sec-head" style="margin-top:0">
+          <h2 class="sec-title">原型准确率与合规边界评测 <span class="tag" id="eval-sum">--</span></h2>
           <button type="button" id="eval-close">收起</button>
         </div>
         <div class="eval-grid" id="eval-grid"></div>
       </section>
 
-      <section class="panel">
-        <div class="phead">
-          <h2 class="ptitle">资金流关系图谱与 2-Hop 邻域穿透 <span class="tag" id="graph-meta">69 账户 · 117 有向边</span></h2>
+      <div class="sec-head">
+        <h2 class="sec-title">资金流关系图谱与 2-Hop 邻域穿透 <span class="tag" id="graph-meta">69 账户 · 117 有向边</span></h2>
+        <div class="chips" id="quick-accounts" style="margin:0">
+          <button type="button" data-acc="G0">G0 (1.00)</button>
+          <button type="button" data-acc="G2">G2 (0.90)</button>
+          <button type="button" data-acc="F_HUB">F_HUB</button>
+          <button type="button" data-acc="D_SRC">D_SRC</button>
+          <button type="button" data-acc="B_PASS">B_PASS</button>
+          <button type="button" data-acc="N003">N003 (正常误报)</button>
         </div>
-        <div class="chips" id="pattern-filters">
-          <button type="button" class="active" data-pat="all">全部结构</button>
-          <button type="button" data-pat="紧密团伙">紧密团伙</button>
-          <button type="button" data-pat="环形回路">环形回路</button>
-          <button type="button" data-pat="资金漏斗">资金漏斗</button>
-          <button type="button" data-pat="资金扇出">资金扇出</button>
-          <button type="button" data-pat="中转节点">中转节点</button>
-        </div>
-        <div class="chips" id="quick-accounts">
-          <button type="button" data-acc="G0">G0 (团伙头目 1.00)</button>
-          <button type="button" data-acc="G2">G2 (团伙 0.90)</button>
-          <button type="button" data-acc="F_HUB">F_HUB (资金漏斗)</button>
-          <button type="button" data-acc="D_SRC">D_SRC (资金扇出)</button>
-          <button type="button" data-acc="B_PASS">B_PASS (中转过桥)</button>
-          <button type="button" data-acc="N003">N003 (正常误报样本)</button>
-        </div>
-        <div class="graph-box">
-          <svg id="graph-svg" viewBox="0 0 800 440"></svg>
-        </div>
-        <div class="legend">
-          <span class="leg"><i style="background:#ef4444"></i> 资金漏斗</span>
-          <span class="leg"><i style="background:#f59e0b"></i> 资金扇出</span>
-          <span class="leg"><i style="background:#3b82f6"></i> 环形回路</span>
-          <span class="leg"><i style="background:#8b5cf6"></i> 中转节点</span>
-          <span class="leg"><i style="background:#0f766e"></i> 紧密团伙</span>
-          <span class="leg"><i style="background:#94a3b8"></i> 正常上下文</span>
-        </div>
+      </div>
 
-        <div class="sliders">
-          <div class="sl-box">
-            <label>传播系数 α：<strong id="alpha-v">0.60</strong></label>
-            <input type="range" id="alpha" min="0" max="0.9" step="0.05" value="0.6" style="width:100%" />
-          </div>
-          <div class="sl-box">
-            <label>时间衰减半衰期：<strong id="hl-v">60 天</strong></label>
-            <input type="range" id="hl" min="15" max="180" step="15" value="60" style="width:100%" />
-          </div>
-          <div class="sl-box">
-            <label>信任锚点抑制：<strong id="anch-v">0.70</strong></label>
-            <input type="range" id="anch" min="0.2" max="1.0" step="0.05" value="0.7" style="width:100%" />
-          </div>
-        </div>
-      </section>
-    </div>
+      <div class="graph-box">
+        <svg id="graph-svg" viewBox="0 0 800 440"></svg>
+      </div>
+      <div class="legend">
+        <span class="leg"><i style="background:#ef4444"></i> 资金漏斗</span>
+        <span class="leg"><i style="background:#f59e0b"></i> 资金扇出</span>
+        <span class="leg"><i style="background:#3b82f6"></i> 环形回路</span>
+        <span class="leg"><i style="background:#8b5cf6"></i> 中转节点</span>
+        <span class="leg"><i style="background:#0f766e"></i> 紧密团伙</span>
+        <span class="leg"><i style="background:#94a3b8"></i> 正常上下文</span>
+      </div>
 
-    <div>
-      <section class="panel">
-        <div class="phead">
-          <h2 class="ptitle">账户穿透与 LangGraph 合规调查 Copilot <span class="tag amber" id="acc-badge">G0</span></h2>
+      <div class="sliders">
+        <div class="sl-box">
+          <label>传播系数 α：<strong id="alpha-v">0.60</strong></label>
+          <input type="range" id="alpha" min="0" max="0.9" step="0.05" value="0.6" style="width:100%" />
+        </div>
+        <div class="sl-box">
+          <label>时间衰减半衰期：<strong id="hl-v">60 天</strong></label>
+          <input type="range" id="hl" min="15" max="180" step="15" value="60" style="width:100%" />
+        </div>
+        <div class="sl-box">
+          <label>信任锚点抑制：<strong id="anch-v">0.70</strong></label>
+          <input type="range" id="anch" min="0.2" max="1.0" step="0.05" value="0.7" style="width:100%" />
+        </div>
+      </div>
+
+      <section class="invest-strip">
+        <div class="sec-head" style="margin-top:0">
+          <h2 class="sec-title">LangGraph 5 节点合规审查链路 <span class="tag amber" id="acc-badge">G0</span></h2>
+          <a href="/docs" target="_blank" style="font:500 11px var(--mono);color:var(--mut);text-decoration:none">API 文档 ↗</a>
         </div>
         <div class="kpi-3">
           <div class="kpi"><small>传播后风险分</small><strong id="acc-score">--</strong></div>
           <div class="kpi"><small>结构种子分</small><strong id="acc-seed">--</strong></div>
           <div class="kpi"><small>总流入 / 流出</small><strong id="acc-flow" style="font-size:12.5px">--</strong></div>
         </div>
-        <div id="acc-reason" style="font-size:12.5px;background:var(--alt);padding:9px 11px;border-radius:8px;border:1px solid var(--line)">点击左侧图谱节点查看详情。</div>
-
+        <div id="acc-reason" style="font-size:12px;background:#fff;padding:9px 11px;border-radius:4px;border:1px solid var(--line)">点击上方图谱节点查看穿透详情。</div>
         <div class="lg-strip" id="lg-strip"></div>
-
-        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-          <button class="primary" id="propose-btn" type="button">启动 LangGraph 合规调查 (Propose SAR)</button>
-        </div>
 
         <div class="hitl-card" id="hitl-card" hidden>
           <strong style="color:#92400e">⏸ HITL 合规官复核门（LangGraph interrupt）</strong>
@@ -202,39 +257,55 @@
             <button class="danger" id="btn-dismiss" type="button">✕ 标记正常误报（排除）</button>
           </div>
         </div>
-
         <div class="sar-card" id="sar-card" hidden></div>
       </section>
+    </main>
 
-      <section class="panel">
-        <div class="phead">
-          <h2 class="ptitle">Graph-RAG 合规问答 &amp; 越界拒答护栏 <span class="tag">/api/query</span></h2>
+    <aside class="right-rail">
+      <div class="sec-head" style="margin-top:0">
+        <h2 class="sec-title">洗钱结构图谱分类</h2>
+        <span style="font:500 11px var(--mono);color:var(--mut)">6 Patterns</span>
+      </div>
+      <div class="tile-grid" id="pattern-filters">
+        <button type="button" class="active" data-pat="all">全部结构<span>69 Nodes</span></button>
+        <button type="button" data-pat="紧密团伙">紧密团伙<span>Clique</span></button>
+        <button type="button" data-pat="环形回路">环形回路<span>Cycle</span></button>
+        <button type="button" data-pat="资金漏斗">资金漏斗<span>Funnel</span></button>
+        <button type="button" data-pat="资金扇出">资金扇出<span>Fan-out</span></button>
+        <button type="button" data-pat="中转节点">中转节点<span>Pass</span></button>
+      </div>
+
+      <section class="side-card">
+        <div class="sec-head" style="margin-top:0">
+          <h2 class="sec-title">Graph-RAG 问答 &amp; NL2SQL</h2>
+          <span class="tag">/api/query</span>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px" id="rag-presets">
-          <button type="button" class="pill" data-q="为什么 N003 被误报？">为什么 N003 被误报？</button>
-          <button type="button" class="pill" data-q="G0 环路与团伙证据">G0 环路与团伙证据</button>
-          <button type="button" class="pill" data-q="查询境外加密货币账户 XYZ999">越界测试: XYZ999</button>
-          <button type="button" class="pill" data-nl2sql="统计各类洗钱模式账户数">NL2SQL: 模式统计</button>
-          <button type="button" class="pill" data-nl2sql="查询风险分大于0.8的账户">NL2SQL: 高风险&gt;0.8</button>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px" id="rag-presets">
+          <button type="button" class="pill" data-q="为什么 N003 被误报？">N003 误报？</button>
+          <button type="button" class="pill" data-q="G0 环路与团伙证据">G0 团伙证据</button>
+          <button type="button" class="pill" data-q="查询境外加密货币账户 XYZ999">越界 XYZ999</button>
+          <button type="button" class="pill" data-nl2sql="统计各类洗钱模式账户数">NL2SQL 统计</button>
+          <button type="button" class="pill" data-nl2sql="查询风险分大于0.8的账户">高风险&gt;0.8</button>
         </div>
-        <div style="display:flex;gap:8px">
-          <input id="rag-input" type="text" placeholder="输入账户号（如 G0 / N003）或洗钱模式（环路/团伙/漏斗）..." style="flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;font-family:inherit" />
-          <button class="primary" id="rag-ask-btn" type="button">检索与溯源</button>
+        <div style="display:flex;gap:6px">
+          <input id="rag-input" type="text" placeholder="输入账户或模式（如 G0 / 环路）..." style="flex:1;padding:7px 9px;border:1px solid var(--line);border-radius:4px;font-size:12px;font-family:inherit" />
+          <button class="primary" id="rag-ask-btn" type="button">检索</button>
         </div>
-        <div id="rag-result" hidden style="margin-top:10px;font-size:12.5px;background:var(--alt);border:1px solid var(--line);border-radius:8px;padding:10px 12px"></div>
+        <div id="rag-result" hidden style="margin-top:10px;font-size:12px;background:var(--paper-alt);border:1px solid var(--line);border-radius:4px;padding:9px 10px"></div>
       </section>
 
-      <section class="panel">
-        <div class="phead">
-          <h2 class="ptitle">Top 风险账户排序（点击联动图谱）</h2>
+      <section class="side-card" style="margin-bottom:0">
+        <div class="sec-head" style="margin-top:0">
+          <h2 class="sec-title">Top 风险账户排行</h2>
+          <span style="font:500 11px var(--mono);color:var(--mut)">Click to Focus</span>
         </div>
         <table class="top-table">
-          <thead><tr><th>账户</th><th>角色/模式</th><th>入/出度</th><th>风险分</th></tr></thead>
+          <thead><tr><th>账户</th><th>角色/模式</th><th>入/出</th><th>风险分</th></tr></thead>
           <tbody id="top-tbody"></tbody>
         </table>
       </section>
-    </div>
-  </main>
+    </aside>
+  </div>
 
   <script>
     const $ = (id) => document.getElementById(id);
