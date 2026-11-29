@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aml-graph-copilot
+  labels:
+    app: aml-graph-copilot
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: aml-graph-copilot
+  template:
+    metadata:
+      labels:
+        app: aml-graph-copilot
+    spec:
+      containers:
+        - name: app
+          image: aml-graph-copilot:latest
+          ports:
+            - containerPort: 8006
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8006
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8006
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aml-graph-copilot-svc
+spec:
+  selector:
+    app: aml-graph-copilot
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8006
+  type: ClusterIP

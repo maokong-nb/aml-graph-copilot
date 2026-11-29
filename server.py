@@ -268,3 +268,12 @@ def query_graph_rag(payload: QueryPayload):
         ],
         "regulations": regs,
     }
+
+
+@app.post("/api/nl2sql")
+def nl2sql_endpoint(payload: QueryPayload):
+    """Sandboxed Read-Only SQLite NL2SQL over synthetic accounts & directed edges."""
+    from nl2sql import run_aml_nl2sql
+
+    data = _run_scoring(AnalyzeParams())
+    return run_aml_nl2sql(payload.query, data["nodes"], data["edges"])

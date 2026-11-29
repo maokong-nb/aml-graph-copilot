@@ -192,6 +192,8 @@
           <button type="button" class="pill" data-q="为什么 N003 被误报？">为什么 N003 被误报？</button>
           <button type="button" class="pill" data-q="G0 环路与团伙证据">G0 环路与团伙证据</button>
           <button type="button" class="pill" data-q="查询境外加密货币账户 XYZ999">越界测试: XYZ999</button>
+          <button type="button" class="pill" data-nl2sql="统计各类洗钱模式账户数">NL2SQL: 模式统计</button>
+          <button type="button" class="pill" data-nl2sql="查询风险分大于0.8的账户">NL2SQL: 高风险&gt;0.8</button>
         </div>
         <div style="display:flex;gap:8px">
           <input id="rag-input" type="text" placeholder="输入账户号（如 G0 / N003）或洗钱模式（环路/团伙/漏斗）..." style="flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;font-family:inherit" />
@@ -395,7 +397,27 @@
 
     $("rag-ask-btn").onclick = () => askGraphRag($("rag-input").value);
     $("rag-input").addEventListener("keydown", (e) => { if (e.key === "Enter") askGraphRag($("rag-input").value); });
-    $("rag-presets").querySelectorAll("button").forEach(b => { b.onclick = () => askGraphRag(b.dataset.q); });
+    $("rag-presets").querySelectorAll("button[data-q]").forEach(b => { b.onclick = () => askGraphRag(b.dataset.q); });
+    $("rag-presets").querySelectorAll("button[data-nl2sql]").forEach(b => {
+      b.onclick = async () => {
+        $("rag-input").value = b.dataset.nl2sql;
+        const res = await (await fetch("/api/nl2sql", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: b.dataset.nl2sql })
+        })).json();
+        const box = $("rag-result");
+        box.hidden = false;
+        if (res.blocked) {
+          box.innerHTML = `<span class="tag amber">SQL 护栏拦截</span> ${res.safety_reason}`;
+          return;
+        }
+        const ths = res.columns.map(c => `<th>${c}</th>`).join("");
+        const trs = res.rows.slice(0, 6).map(r => `<tr>${r.map(v => `<td>${v}</td>`).join("")}</tr>`).join("");
+        box.innerHTML = `<span class="tag ok">NL2SQL 只读执行 (${res.row_count} 行)</span>
+          <div style="font-family:var(--mono);font-size:11px;margin:6px 0;color:var(--fg)">${res.sql}</div>
+          <table class="top-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+      };
+    });
 
     $("btn-confirm").onclick = () => decide("confirm_sar");
     $("btn-dismiss").onclick = () => decide("dismiss_fp");

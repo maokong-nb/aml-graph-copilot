@@ -56,6 +56,18 @@ class AMLGraphCopilotTests(unittest.TestCase):
             self.assertFalse(q2["grounded"])
             self.assertIn("拒答", q2["refusal_reason"])
 
+    def test_nl2sql_readonly_and_guardrail(self):
+        with TestClient(app) as client:
+            r1 = client.post("/api/nl2sql", json={"query": "统计各类洗钱模式账户数"}).json()
+            self.assertFalse(r1["blocked"])
+            self.assertTrue(r1["read_only_verified"])
+            self.assertTrue(r1["sql"].startswith("SELECT "))
+            self.assertGreater(r1["row_count"], 0)
+
+            r2 = client.post("/api/nl2sql", json={"query": "DROP TABLE accounts;"}).json()
+            self.assertTrue(r2["blocked"])
+            self.assertIn("拦截", r2["safety_reason"])
+
 
 if __name__ == "__main__":
     unittest.main()
